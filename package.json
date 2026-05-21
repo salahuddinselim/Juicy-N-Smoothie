@@ -9,16 +9,17 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
+    "@gsap/react": "^2.1.1",
+    "@react-three/drei": "^9.121.4",
+    "@react-three/fiber": "^8.17.10",
+    "firebase": "^12.13.0",
     "framer-motion": "^11.18.0",
     "gsap": "^3.12.7",
-    "@gsap/react": "^2.1.1",
-    "three": "^0.172.0",
-    "@react-three/fiber": "^8.17.10",
-    "@react-three/drei": "^9.121.4",
     "lenis": "^1.1.21",
     "lucide-react": "^0.468.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "three": "^0.172.0",
     "zustand": "^5.0.3"
   },
   "devDependencies": {
@@ -27,5 +28,6 @@
     "postcss": "^8.4.49",
     "tailwindcss": "^3.4.17",
     "vite": "^6.0.7"
-  }
+  },
+  "packageManager": "pnpm@10.33.2+sha512.a90faf6feeab71ad6c6e57f94e0fe1a12f5dcc22cd754db40ae9593eb6a3e0b6b12e3540218bb37ae083404b1f2ce6db2a4121e979829b4aff94b99f49da1cf8"
 }
