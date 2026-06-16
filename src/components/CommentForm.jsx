@@ -79,8 +79,8 @@ export default function CommentForm() {
                 onMouseEnter={() => setHoveredStar(star)}
                 onMouseLeave={() => setHoveredStar(0)}
                 aria-label={`Rate ${star} star${star > 1 ? 's' : ''}`}
-                className={`text-2xl transition-all cursor-pointer ${star <= (hoveredStar || form.rating) ? 'scale-110' : 'opacity-40 hover:opacity-70'}`}>
-                {star <= (hoveredStar || form.rating) ? '⭐' : '☆'}
+                className={`text-2xl transition-all cursor-pointer ${star <= (hoveredStar || form.rating) ? 'scale-110 drop-shadow-sm' : 'grayscale opacity-25 hover:opacity-50'}`}>
+                ⭐
               </button>
             ))}
           </div>
