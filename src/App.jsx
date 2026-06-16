@@ -7,6 +7,7 @@ import HeroSection from './components/HeroSection'
 import CategoryTabs from './components/CategoryTabs'
 import MenuSection from './components/MenuSection'
 import SpecialOffer from './components/SpecialOffer'
+import OfferPopup from './components/OfferPopup'
 import AboutSection from './components/AboutSection'
 import ContactSection from './components/ContactSection'
 import Footer from './components/Footer'
@@ -71,10 +72,11 @@ function App() {
           <CategoryTabs activeCategory={activeCategory} setActiveCategory={setActiveCategory} categories={data.categories} />
         </div>
         <MenuSection activeCategory={activeCategory} searchQuery={searchQuery} menu={data.menu} categories={data.categories} />
-        {data.todayOffer.enabled && <SpecialOffer offer={data.todayOffer} />}
+        <SpecialOffer offers={data.offers || (data.todayOffer?.enabled ? [data.todayOffer] : [])} />
         <AboutSection data={data} />
         <ContactSection data={data} />
       </main>
+      <OfferPopup offers={data.offers || (data.todayOffer?.enabled ? [data.todayOffer] : [])} />
       <Footer data={data} onAdminClick={() => setAdminOpen(true)} />
       <MobileBottomNav />
       <div className="h-20 md:hidden" />

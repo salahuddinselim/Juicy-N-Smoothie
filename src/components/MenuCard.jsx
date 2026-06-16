@@ -1,11 +1,23 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 
+function PriceDisplay({ price, originalPrice }) {
+  const hasDiscount = originalPrice && originalPrice > price
+  return (
+    <span className="font-mono font-bold text-primary inline-flex items-center gap-1.5">
+      {hasDiscount && <span className="text-gray-400 line-through text-xs">৳{originalPrice}</span>}
+      ৳{price}
+    </span>
+  )
+}
+
 export default function MenuCard({ item, index }) {
   const [imgSrc, setImgSrc] = useState(item.image)
   const [imgFailed, setImgFailed] = useState(false)
   const hasSizes = item.sizes && item.sizes.length > 0
   const hasPrice = item.price !== undefined && item.price !== null
+  const hasDiscount = item.originalPrice && item.originalPrice > item.price
+  const hasSizeDiscount = hasSizes && item.sizes.some(s => s.originalPrice && s.originalPrice > s.price)
 
   const handleImgError = () => {
     if (!imgFailed) {
@@ -20,7 +32,8 @@ export default function MenuCard({ item, index }) {
     <motion.article
       initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }} transition={{ delay: index * 0.04 }}
-      className="menu-card group">
+      className="menu-card group"
+    >
       <div className="relative aspect-[4/3] overflow-hidden bg-gray-100 dark:bg-gray-800">
         {imgSrc ? (
           <img src={imgSrc} alt={item.name}
@@ -31,6 +44,13 @@ export default function MenuCard({ item, index }) {
         ) : (
           <div className="w-full h-full flex items-center justify-center text-5xl bg-gradient-to-br from-primary/20 to-accent/20" aria-label="Menu item placeholder">🍽️</div>
         )}
+        {(hasDiscount || hasSizeDiscount) && (
+          <div className="absolute top-2 left-2 z-10">
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-red-500 text-white text-xs font-bold rounded-full shadow-lg">
+              🔥 Discount
+            </span>
+          </div>
+        )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
       </div>
       <div className="p-4">
@@ -40,13 +60,13 @@ export default function MenuCard({ item, index }) {
             {item.sizes.map((s, i) => (
               <div key={i} className="flex items-center justify-between text-sm">
                 <span className="text-gray-500 dark:text-gray-400">{s.size}</span>
-                <span className="font-mono font-bold text-primary">৳{s.price}</span>
+                <PriceDisplay price={s.price} originalPrice={s.originalPrice} />
               </div>
             ))}
           </div>
         ) : hasPrice ? (
           <div className="flex items-center justify-between">
-            <span className="font-mono text-lg font-bold text-primary">৳{item.price}</span>
+            <PriceDisplay price={item.price} originalPrice={item.originalPrice} />
           </div>
         ) : null}
       </div>

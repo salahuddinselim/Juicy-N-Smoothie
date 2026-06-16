@@ -30,7 +30,7 @@ async function setPassword(password) {
 
 export default function AdminPanel({ data, onSave, onClose, tab, setTab, editItem, setEditItem }) {
   const [formData, setFormData] = useState(data)
-  const [newItem, setNewItem] = useState({ name: '', category: 'pizza', price: '', image: '', sizes: [] })
+  const [newItem, setNewItem] = useState({ name: '', category: 'pizza', price: '', originalPrice: '', image: '', sizes: [] })
   const [password, setPassword] = useState('')
   const [authenticated, setAuthenticated] = useState(false)
   const [setupMode, setSetupMode] = useState(false)
@@ -127,10 +127,11 @@ export default function AdminPanel({ data, onSave, onClose, tab, setTab, editIte
       category: newItem.category,
       image: newItem.image || 'https://source.unsplash.com/800x600/?food',
       price: newItem.price ? parseFloat(newItem.price) : undefined,
+      originalPrice: newItem.originalPrice ? parseFloat(newItem.originalPrice) : undefined,
       sizes: newItem.sizes
     }
     setFormData(prev => ({ ...prev, menu: [...prev.menu, item] }))
-    setNewItem({ name: '', category: 'pizza', price: '', image: '', sizes: [] })
+    setNewItem({ name: '', category: 'pizza', price: '', originalPrice: '', image: '', sizes: [] })
     showToast(`"${item.name}" added!`)
   }
 
@@ -145,6 +146,42 @@ export default function AdminPanel({ data, onSave, onClose, tab, setTab, editIte
 
   const updateOffer = (field, value) => {
     setFormData(prev => ({ ...prev, todayOffer: { ...prev.todayOffer, [field]: value } }))
+  }
+
+  const updateOfferInList = (index, field, value) => {
+    setFormData(prev => {
+      const offers = [...(prev.offers || [])]
+      if (!offers[index]) return prev
+      offers[index] = { ...offers[index], [field]: value }
+      return { ...prev, offers }
+    })
+  }
+
+  const addOffer = () => {
+    const offers = formData.offers || []
+    setFormData({
+      ...formData,
+      offers: [...offers, {
+        id: Date.now(),
+        badge: 'New Offer',
+        title: 'Special Deal',
+        emoji: '🎉',
+        deal: 'Amazing offer!',
+        description: 'Check out this deal',
+        buttonText: 'Order Now',
+        enabled: true,
+        popup: false
+      }]
+    })
+  }
+
+  const removeOffer = (index) => {
+    if (!window.confirm('Remove this offer?')) return
+    setFormData(prev => {
+      const offers = [...(prev.offers || [])]
+      offers.splice(index, 1)
+      return { ...prev, offers }
+    })
   }
 
   const updateSocial = (field, value) => {
@@ -230,7 +267,7 @@ export default function AdminPanel({ data, onSave, onClose, tab, setTab, editIte
             {[
               { id: 'menu', label: 'Menu' },
               { id: 'restaurant', label: 'Restaurant' },
-              { id: 'offer', label: 'Offer' },
+              { id: 'offers', label: 'Offers' },
               { id: 'social', label: 'Social' },
               { id: 'publish', label: 'Publish' }
             ].map(t => (
@@ -260,7 +297,7 @@ export default function AdminPanel({ data, onSave, onClose, tab, setTab, editIte
                       </div>
                       <div className="min-w-0">
                         <p className="font-medium text-sm truncate">{item.name}</p>
-                        <p className="text-xs text-gray-400">{item.category}{item.sizes?.length ? ` (${item.sizes.length} sizes)` : item.price ? ` ৳${item.price}` : ''}</p>
+                        <p className="text-xs text-gray-400">{item.category}{item.sizes?.length ? ` (${item.sizes.length} sizes)` : item.price ? ` ৳${item.price}` : ''}{item.originalPrice ? ` (was ৳${item.originalPrice})` : ''}</p>
                       </div>
                     </div>
                     <button onClick={() => removeMenuItem(item.id)}
@@ -292,6 +329,11 @@ export default function AdminPanel({ data, onSave, onClose, tab, setTab, editIte
                     <label htmlFor="new-item-price" className="sr-only">Price</label>
                     <input id="new-item-price" value={newItem.price} onChange={e => setNewItem(p => ({ ...p, price: e.target.value }))}
                       placeholder="Price (৳)" type="number" step="0.01" className="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#0f231a] text-sm focus:outline-none focus:border-primary" />
+                  </div>
+                  <div>
+                    <label htmlFor="new-item-originalprice" className="sr-only">Original Price</label>
+                    <input id="new-item-originalprice" value={newItem.originalPrice} onChange={e => setNewItem(p => ({ ...p, originalPrice: e.target.value }))}
+                      placeholder="Original price (৳)" type="number" step="0.01" className="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#0f231a] text-sm focus:outline-none focus:border-primary" />
                   </div>
                   <div className="col-span-2">
                     <label htmlFor="new-item-image" className="sr-only">Image URL</label>
@@ -327,32 +369,69 @@ export default function AdminPanel({ data, onSave, onClose, tab, setTab, editIte
             </div>
           )}
 
-          {tab === 'offer' && (
+          {tab === 'offers' && (
             <div className="space-y-4">
-              <h3 className="font-bold text-lg text-secondary dark:text-white">Today's Offer</h3>
-              <div className="flex items-center gap-3 mb-4">
-                <label htmlFor="offer-toggle" className="text-sm font-medium text-gray-600 dark:text-gray-400">Enable Offer</label>
-                <button id="offer-toggle" onClick={() => updateOffer('enabled', !formData.todayOffer.enabled)}
-                  role="switch"
-                  aria-checked={formData.todayOffer.enabled}
-                  className={`relative w-12 h-6 rounded-full transition-colors ${formData.todayOffer.enabled ? 'bg-primary' : 'bg-gray-300 dark:bg-gray-600'}`}>
-                  <div className={`absolute top-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform ${formData.todayOffer.enabled ? 'translate-x-6' : 'translate-x-0.5'}`} />
+              <div className="flex items-center justify-between">
+                <h3 className="font-bold text-lg text-secondary dark:text-white">
+                  Offers ({formData.offers?.length || 0})
+                </h3>
+                <button onClick={addOffer}
+                  className="px-4 py-2 bg-primary text-white rounded-full text-sm font-bold hover:bg-primary-dark transition-colors cursor-pointer">
+                  + Add Offer
                 </button>
               </div>
-              {[
-                { label: 'Badge', field: 'badge', value: formData.todayOffer.badge },
-                { label: 'Title', field: 'title', value: formData.todayOffer.title },
-                { label: 'Emoji', field: 'emoji', value: formData.todayOffer.emoji },
-                { label: 'Deal', field: 'deal', value: formData.todayOffer.deal },
-                { label: 'Description', field: 'description', value: formData.todayOffer.description },
-                { label: 'Button Text', field: 'buttonText', value: formData.todayOffer.buttonText },
-              ].map(item => (
-                <div key={item.field}>
-                  <label htmlFor={`offer-${item.field}`} className="block text-sm font-medium text-gray-600 dark:text-gray-400 mb-1">{item.label}</label>
-                  <input id={`offer-${item.field}`} value={item.value} onChange={e => updateOffer(item.field, e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#1a2e25] text-sm focus:outline-none focus:border-primary" />
+              <p className="text-sm text-gray-500 dark:text-gray-400">
+                Manage multiple offers. Only enabled offers with <strong>popup</strong> checked will show on entry.
+              </p>
+              {(formData.offers || []).map((offer, i) => (
+                <div key={offer.id || i} className="bg-gray-50 dark:bg-[#1a2e25] rounded-2xl p-5 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-sm text-secondary dark:text-white">{offer.title || `Offer ${i + 1}`}</span>
+                    <button onClick={() => removeOffer(i)}
+                      className="p-1.5 hover:bg-red-100 dark:hover:bg-red-900/30 rounded-full text-red-500 cursor-pointer"
+                      aria-label={`Remove offer ${i + 1}`}>
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                  <div className="flex items-center gap-4">
+                    <div className="flex items-center gap-2">
+                      <label htmlFor={`offer-${i}-enabled`} className="text-xs font-medium text-gray-600 dark:text-gray-400">Enabled</label>
+                      <button id={`offer-${i}-enabled`} onClick={() => updateOfferInList(i, 'enabled', !offer.enabled)}
+                        role="switch" aria-checked={offer.enabled}
+                        className={`relative w-10 h-5 rounded-full transition-colors ${offer.enabled ? 'bg-primary' : 'bg-gray-300 dark:bg-gray-600'}`}>
+                        <div className={`absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform ${offer.enabled ? 'translate-x-5' : 'translate-x-0.5'}`} />
+                      </button>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <label htmlFor={`offer-${i}-popup`} className="text-xs font-medium text-gray-600 dark:text-gray-400">Popup</label>
+                      <button id={`offer-${i}-popup`} onClick={() => updateOfferInList(i, 'popup', !offer.popup)}
+                        role="switch" aria-checked={offer.popup}
+                        className={`relative w-10 h-5 rounded-full transition-colors ${offer.popup ? 'bg-accent' : 'bg-gray-300 dark:bg-gray-600'}`}>
+                        <div className={`absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform ${offer.popup ? 'translate-x-5' : 'translate-x-0.5'}`} />
+                      </button>
+                    </div>
+                  </div>
+                  {[
+                    { label: 'Badge', field: 'badge', value: offer.badge },
+                    { label: 'Title', field: 'title', value: offer.title },
+                    { label: 'Emoji', field: 'emoji', value: offer.emoji },
+                    { label: 'Deal', field: 'deal', value: offer.deal },
+                    { label: 'Description', field: 'description', value: offer.description },
+                    { label: 'Button Text', field: 'buttonText', value: offer.buttonText },
+                  ].map(f => (
+                    <div key={f.field}>
+                      <label htmlFor={`offer-${i}-${f.field}`} className="block text-sm font-medium text-gray-600 dark:text-gray-400 mb-1">{f.label}</label>
+                      <input id={`offer-${i}-${f.field}`} value={f.value} onChange={e => updateOfferInList(i, f.field, e.target.value)}
+                        className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#0f231a] text-sm focus:outline-none focus:border-primary" />
+                    </div>
+                  ))}
                 </div>
               ))}
+              {(!formData.offers || formData.offers.length === 0) && (
+                <div className="text-center py-10 text-gray-400 dark:text-gray-500">
+                  <p className="text-sm">No offers yet. Click "Add Offer" to create one.</p>
+                </div>
+              )}
             </div>
           )}
 

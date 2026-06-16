@@ -16,6 +16,41 @@ const defaultData = {
     description: "Valid for all pizza varieties. Refreshing lemonade included!",
     buttonText: "Limited Time Offer"
   },
+  offers: [
+    {
+      id: 'offer-1',
+      enabled: true,
+      badge: "Today's Special",
+      title: "Special Offer",
+      emoji: "🍕+🍋",
+      deal: "Buy 1 Pizza Get 1 Lemonade Free!",
+      description: "Valid for all pizza varieties. Refreshing lemonade included!",
+      buttonText: "Limited Time Offer",
+      popup: true
+    },
+    {
+      id: 'offer-2',
+      enabled: true,
+      badge: "Weekly Deal",
+      title: "Weekend Special",
+      emoji: "🍔🍟🥤",
+      deal: "Burger Combo at 199 Only!",
+      description: "Get a chicken burger + crispy fries + chilled drink for just 199tk! Available every Friday & Saturday.",
+      buttonText: "Grab This Deal",
+      popup: true
+    },
+    {
+      id: 'offer-3',
+      enabled: false,
+      badge: "Happy Hour",
+      title: "Evening Delight",
+      emoji: "☕🍩",
+      deal: "Buy 1 Coffee Get 1 Donut Free",
+      description: "Every evening 4PM to 6PM. Perfect break for your workday!",
+      buttonText: "Coming Soon",
+      popup: false
+    }
+  ],
   categories: [
     { id: "all", name: "All", icon: "🍽️" },
     { id: "pizza", name: "Pizza", icon: "🍕" },
@@ -32,7 +67,7 @@ const defaultData = {
   menu: [
     // === PIZZA ===
     { id: 1, name: "Basic Pizza", category: "pizza", sizes: [{ size: '9"', price: 300 }, { size: '12"', price: 420 }, { size: '14"', price: 550 }], image: "https://source.unsplash.com/800x600/?pizza" },
-    { id: 2, name: "Chicken Pizza", category: "pizza", sizes: [{ size: '9"', price: 300 }, { size: '12"', price: 420 }, { size: '14"', price: 550 }], image: "https://source.unsplash.com/800x600/?chicken-pizza" },
+    { id: 2, name: "Chicken Pizza", category: "pizza", sizes: [{ size: '9"', price: 300, originalPrice: 350 }, { size: '12"', price: 420 }, { size: '14"', price: 550 }], image: "https://source.unsplash.com/800x600/?chicken-pizza" },
     { id: 3, name: "Beef Pizza", category: "pizza", sizes: [{ size: '9"', price: 320 }, { size: '12"', price: 440 }, { size: '14"', price: 580 }], image: "https://source.unsplash.com/800x600/?beef-pizza" },
     { id: 4, name: "Margarita Pizza", category: "pizza", sizes: [{ size: '9"', price: 300 }, { size: '12"', price: 440 }, { size: '14"', price: 550 }], image: "https://source.unsplash.com/800x600/?margherita-pizza" },
     { id: 5, name: "Mushroom Lovers Pizza", category: "pizza", sizes: [{ size: '9"', price: 350 }, { size: '12"', price: 440 }, { size: '14"', price: 550 }], image: "https://source.unsplash.com/800x600/?mushroom-pizza" },
@@ -43,7 +78,7 @@ const defaultData = {
     { id: 10, name: "Four Season Pizza", category: "pizza", sizes: [{ size: '9"', price: 439 }, { size: '12"', price: 579 }, { size: '14"', price: 849 }], image: "https://source.unsplash.com/800x600/?pizza" },
     { id: 11, name: "Meat Lovers Pizza", category: "pizza", sizes: [{ size: '9"', price: 399 }, { size: '12"', price: 549 }, { size: '14"', price: 810 }], image: "https://source.unsplash.com/800x600/?pepperoni-pizza" },
     { id: 12, name: "Ultimate Pepperoni Pizza", category: "pizza", sizes: [{ size: '9"', price: 400 }, { size: '12"', price: 550 }, { size: '14"', price: 800 }], image: "https://source.unsplash.com/800x600/?pepperoni-pizza" },
-    { id: 13, name: "Single Slice Pizza", category: "pizza", sizes: [], price: 50, image: "https://source.unsplash.com/800x600/?pizza-slice" },
+    { id: 13, name: "Single Slice Pizza", category: "pizza", sizes: [], price: 50, originalPrice: 70, image: "https://source.unsplash.com/800x600/?pizza-slice" },
 
     // === FRIED ITEMS ===
     { id: 14, name: "Fried Chicken (1pc Classic/BBQ)", category: "fried-items", price: 150, image: "https://source.unsplash.com/800x600/?fried-chicken" },
@@ -102,8 +137,8 @@ const defaultData = {
     { id: 53, name: "Chicken Sandwich", category: "sandwiches", price: 90, image: "https://source.unsplash.com/800x600/?chicken-sandwich" },
     { id: 54, name: "Egg Sandwich", category: "sandwiches", price: 70, image: "https://source.unsplash.com/800x600/?egg-sandwich" },
     { id: 55, name: "Chicken Egg Club", category: "sandwiches", price: 160, image: "https://source.unsplash.com/800x600/?club-sandwich" },
-    { id: 56, name: "Chicken Cheese Burger", category: "sandwiches", price: 120, image: "https://source.unsplash.com/800x600/?cheeseburger" },
-    { id: 57, name: "Chicken Mayo Burger", category: "sandwiches", price: 150, image: "https://source.unsplash.com/800x600/?burger" },
+    { id: 56, name: "Chicken Cheese Burger", category: "sandwiches", price: 120, originalPrice: 160, image: "https://source.unsplash.com/800x600/?cheeseburger" },
+    { id: 57, name: "Chicken Mayo Burger", category: "sandwiches", price: 150, originalPrice: 190, image: "https://source.unsplash.com/800x600/?burger" },
     { id: 58, name: "Chicken Shawarma", category: "sandwiches", price: 120, image: "https://source.unsplash.com/800x600/?shawarma" },
 
     // === RAMEN & CHOWMEIN ===
