@@ -54,7 +54,8 @@ export default function Navbar({ darkMode, setDarkMode, searchQuery, setSearchQu
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16 md:h-20">
-            <motion.div className="flex items-center gap-3 cursor-pointer" whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+            <motion.div className="flex items-center gap-3 cursor-pointer" whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
+              onClick={() => { window.scrollTo({ top: 0, behavior: 'smooth' }); setMobileMenuOpen(false); setSearchQuery(''); setShowSuggestions(false) }}>
               <span className="text-3xl md:text-4xl">🍹</span>
               <div>
                 <span className="font-heading text-xl md:text-2xl font-bold text-secondary dark:text-white">{data.restaurant.name}</span>
