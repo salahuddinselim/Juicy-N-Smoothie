@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion'
 import { Phone, Instagram, Facebook, Clock, MapPin } from 'lucide-react'
+import CommentForm from './CommentForm'
 
 export default function ContactSection({ data }) {
   const contactItems = [
@@ -44,6 +45,8 @@ export default function ContactSection({ data }) {
             </iframe>
           </div>
         </motion.div>
+
+        <CommentForm />
       </div>
     </section>
   )

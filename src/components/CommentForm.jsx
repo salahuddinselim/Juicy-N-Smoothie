@@ -1,0 +1,105 @@
+import { useState } from 'react'
+import { motion } from 'framer-motion'
+import { showToast } from './Toast'
+
+export default function CommentForm() {
+  const [form, setForm] = useState({ name: '', email: '', message: '', rating: 0 })
+  const [sending, setSending] = useState(false)
+  const [hoveredStar, setHoveredStar] = useState(0)
+
+  const handleChange = (field, value) => {
+    setForm(prev => ({ ...prev, [field]: value }))
+  }
+
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    if (!form.name.trim() || !form.email.trim() || !form.message.trim()) {
+      showToast('Please fill in all fields', 'error')
+      return
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
+      showToast('Please enter a valid email', 'error')
+      return
+    }
+
+    setSending(true)
+    try {
+      const res = await fetch('/.netlify/functions/send-comment', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error || 'Failed to send')
+      showToast('Thanks for your feedback! We will review it soon.')
+      setForm({ name: '', email: '', message: '', rating: 0 })
+    } catch (err) {
+      showToast(err.message || 'Something went wrong. Please try again.', 'error')
+    } finally {
+      setSending(false)
+    }
+  }
+
+  return (
+    <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
+      className="mt-8 p-6 bg-white dark:bg-[#1a2e25] rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700">
+      <h3 className="font-heading text-xl font-bold text-secondary dark:text-white mb-1">Leave a Comment</h3>
+      <p className="text-sm text-gray-500 dark:text-gray-400 mb-5">We'd love to hear your thoughts!</p>
+
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label htmlFor="comment-name" className="block text-sm font-medium text-gray-600 dark:text-gray-400 mb-1">Name</label>
+            <input id="comment-name" type="text" value={form.name} onChange={e => handleChange('name', e.target.value)}
+              placeholder="Your name" required
+              className="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#0f231a] text-sm focus:outline-none focus:border-primary transition-colors" />
+          </div>
+          <div>
+            <label htmlFor="comment-email" className="block text-sm font-medium text-gray-600 dark:text-gray-400 mb-1">Email</label>
+            <input id="comment-email" type="email" value={form.email} onChange={e => handleChange('email', e.target.value)}
+              placeholder="your@email.com" required
+              className="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#0f231a] text-sm focus:outline-none focus:border-primary transition-colors" />
+          </div>
+        </div>
+
+        <div>
+          <label htmlFor="comment-message" className="block text-sm font-medium text-gray-600 dark:text-gray-400 mb-1">Message</label>
+          <textarea id="comment-message" value={form.message} onChange={e => handleChange('message', e.target.value)}
+            placeholder="Share your experience, suggestions, or feedback..."
+            rows={4} required
+            className="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#0f231a] text-sm focus:outline-none focus:border-primary transition-colors resize-none" />
+        </div>
+
+        <div>
+          <p className="block text-sm font-medium text-gray-600 dark:text-gray-400 mb-1">Rating</p>
+          <div className="flex gap-1">
+            {[1, 2, 3, 4, 5].map(star => (
+              <button key={star} type="button"
+                onClick={() => handleChange('rating', star === form.rating ? 0 : star)}
+                onMouseEnter={() => setHoveredStar(star)}
+                onMouseLeave={() => setHoveredStar(0)}
+                aria-label={`Rate ${star} star${star > 1 ? 's' : ''}`}
+                className={`text-2xl transition-all cursor-pointer ${star <= (hoveredStar || form.rating) ? 'scale-110' : 'opacity-40 hover:opacity-70'}`}>
+                {star <= (hoveredStar || form.rating) ? '⭐' : '☆'}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <motion.button type="submit" disabled={sending}
+          whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
+          className="w-full py-3 bg-primary text-white font-bold rounded-xl hover:bg-primary-dark transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
+          {sending ? (
+            <>
+              <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+              </svg>
+              Sending...
+            </>
+          ) : 'Send Feedback'}
+        </motion.button>
+      </form>
+    </motion.div>
+  )
+}
