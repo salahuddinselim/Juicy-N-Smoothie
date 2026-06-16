@@ -6,11 +6,13 @@ export default function OfferPopup({ offers }) {
   const popupOffers = offers?.filter(o => o.enabled && o.popup) || []
   const [visible, setVisible] = useState(popupOffers.length > 0)
   const [minimized, setMinimized] = useState(false)
+  const [dismissed, setDismissed] = useState(false)
   const [countdown, setCountdown] = useState(10)
   const [activeIndex, setActiveIndex] = useState(0)
 
   const dismiss = useCallback(() => {
-    setMinimized(true)
+    setDismissed(true)
+    setMinimized(false)
     setVisible(false)
   }, [])
 
@@ -42,7 +44,7 @@ export default function OfferPopup({ offers }) {
   }, [visible, minimize])
 
   const active = popupOffers[activeIndex] || popupOffers[0]
-  if (!active) return null
+  if (!active || dismissed) return null
 
   return (
     <>
@@ -66,8 +68,8 @@ export default function OfferPopup({ offers }) {
             >
               <div className="bg-white dark:bg-[#1a2e25] rounded-3xl shadow-2xl overflow-hidden">
                 <div className="relative bg-gradient-to-br from-primary via-primary-dark to-secondary p-8 text-white text-center">
-                  <button onClick={minimize}
-                    aria-label="Minimize offer"
+                  <button onClick={dismiss}
+                    aria-label="Close offer"
                     className="absolute top-4 right-4 w-8 h-8 bg-white/20 rounded-full flex items-center justify-center hover:bg-white/30 transition-colors cursor-pointer">
                     <X className="w-4 h-4" />
                   </button>
