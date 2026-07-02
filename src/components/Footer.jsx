@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import { Facebook, Instagram, Twitter, Linkedin } from 'lucide-react'
 
 export default function Footer({ data, onAdminClick }) {
@@ -13,12 +13,12 @@ export default function Footer({ data, onAdminClick }) {
       <div className="max-w-5xl mx-auto text-center">
         <div className="flex justify-center gap-4 mb-6">
           {socialLinks.map((link, i) => (
-            <motion.a key={i} href={link.href} target="_blank" rel="noopener noreferrer"
+            <m.a key={i} href={link.href} target="_blank" rel="noopener noreferrer"
               whileHover={{ scale: 1.1, y: -5 }}
               aria-label={`Follow us on ${link.icon.name}`}
               className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center hover:bg-primary transition-colors cursor-pointer">
               <link.icon className="w-5 h-5" aria-hidden="true" />
-            </motion.a>
+            </m.a>
           ))}
         </div>
         <h3 className="font-heading text-2xl font-bold mb-2">🍹 {data.restaurant.name}</h3>

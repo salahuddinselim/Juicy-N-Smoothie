@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import { Phone, Instagram, Facebook, Clock, MapPin } from 'lucide-react'
 import CommentForm from './CommentForm'
 
@@ -13,14 +13,14 @@ export default function ContactSection({ data }) {
   return (
     <section id="contact" className="py-16 px-4 bg-gray-100/50 dark:bg-[#0a1a14]/50">
       <div className="max-w-5xl mx-auto">
-        <motion.h2 initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
+        <m.h2 initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
           className="font-heading text-3xl md:text-4xl font-bold text-center mb-10">
           <span className="text-secondary dark:text-white">Contact</span>{' '}
           <span className="text-primary">Us</span>
-        </motion.h2>
+        </m.h2>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
           {contactItems.map((item, i) => (
-            <motion.a key={i} href={item.href} target={item.isSocial ? '_blank' : undefined}
+            <m.a key={i} href={item.href} target={item.isSocial ? '_blank' : undefined}
               rel={item.isSocial ? 'noopener noreferrer' : undefined}
               initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
               transition={{ delay: i * 0.1 }} whileHover={{ scale: 1.05 }}
@@ -29,10 +29,10 @@ export default function ContactSection({ data }) {
               <item.icon className="w-8 h-8 mx-auto mb-3 text-primary" aria-hidden="true" />
               <p className="font-semibold text-sm">{item.label}</p>
               <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{item.value}</p>
-            </motion.a>
+            </m.a>
           ))}
         </div>
-        <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
+        <m.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
           className="mt-8 p-6 bg-gray-200/50 dark:bg-[#0a1a14]/50 rounded-2xl">
           <div className="flex items-center justify-center gap-2 text-gray-500 mb-4">
             <MapPin className="w-5 h-5" aria-hidden="true" />
@@ -44,7 +44,7 @@ export default function ContactSection({ data }) {
               width="100%" height="100%" style={{ border: 0 }} allowFullScreen loading="lazy" referrerPolicy="no-referrer-when-downgrade">
             </iframe>
           </div>
-        </motion.div>
+        </m.div>
 
         <CommentForm />
       </div>

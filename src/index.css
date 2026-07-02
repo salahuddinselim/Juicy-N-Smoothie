@@ -143,19 +143,27 @@ body {
   }
 }
 
+/* Skip the animated background-position tween on small screens: same visual
+   at rest, but avoids a continuous compositor repaint on phones */
+@media (max-width: 767px) {
+  .animated-gradient {
+    animation: none;
+    background-position: 30% 50%;
+  }
+}
+
 /* Menu Card Styles */
 .menu-card {
-  background: rgba(255, 255, 255, 0.9);
-  backdrop-filter: blur(10px);
+  background: rgba(255, 255, 255, 0.97);
   border: 1px solid rgba(255, 255, 255, 0.3);
   border-radius: 20px;
   overflow: hidden;
-  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
   cursor: pointer;
 }
 
 .dark .menu-card {
-  background: rgba(30, 41, 59, 0.9);
+  background: rgba(30, 41, 59, 0.97);
 }
 
 .menu-card:hover {

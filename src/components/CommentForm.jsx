@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import { showToast } from './Toast'
 
 export default function CommentForm() {
@@ -41,7 +41,7 @@ export default function CommentForm() {
   }
 
   return (
-    <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
+    <m.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
       className="mt-8 p-6 bg-white dark:bg-[#1a2e25] rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700">
       <h3 className="font-heading text-xl font-bold text-secondary dark:text-white mb-1">Leave a Comment</h3>
       <p className="text-sm text-gray-500 dark:text-gray-400 mb-5">We'd love to hear your thoughts!</p>
@@ -86,7 +86,7 @@ export default function CommentForm() {
           </div>
         </div>
 
-        <motion.button type="submit" disabled={sending}
+        <m.button type="submit" disabled={sending}
           whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
           className="w-full py-3 bg-primary text-white font-bold rounded-xl hover:bg-primary-dark transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
           {sending ? (
@@ -98,8 +98,8 @@ export default function CommentForm() {
               Sending...
             </>
           ) : 'Send Feedback'}
-        </motion.button>
+        </m.button>
       </form>
-    </motion.div>
+    </m.div>
   )
 }

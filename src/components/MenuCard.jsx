@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 
 function PriceDisplay({ price, originalPrice }) {
   const hasDiscount = originalPrice && originalPrice > price
@@ -29,7 +29,7 @@ export default function MenuCard({ item, index }) {
   }
 
   return (
-    <motion.article
+    <m.article
       initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }} transition={{ delay: index * 0.04 }}
       className="menu-card group"
@@ -70,6 +70,6 @@ export default function MenuCard({ item, index }) {
           </div>
         ) : null}
       </div>
-    </motion.article>
+    </m.article>
   )
 }

@@ -1,16 +1,24 @@
 import { useState, useEffect, useCallback } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { m, AnimatePresence } from 'framer-motion'
 import { X } from 'lucide-react'
+
+const DISMISS_KEY = 'jns_offer_dismissed_date'
+
+function dismissedToday() {
+  return localStorage.getItem(DISMISS_KEY) === new Date().toDateString()
+}
 
 export default function OfferPopup({ offers }) {
   const popupOffers = offers?.filter(o => o.enabled && o.popup) || []
-  const [visible, setVisible] = useState(popupOffers.length > 0)
+  const alreadyDismissed = dismissedToday()
+  const [visible, setVisible] = useState(popupOffers.length > 0 && !alreadyDismissed)
   const [minimized, setMinimized] = useState(false)
-  const [dismissed, setDismissed] = useState(false)
+  const [dismissed, setDismissed] = useState(alreadyDismissed)
   const [countdown, setCountdown] = useState(10)
   const [activeIndex, setActiveIndex] = useState(0)
 
   const dismiss = useCallback(() => {
+    localStorage.setItem(DISMISS_KEY, new Date().toDateString())
     setDismissed(true)
     setMinimized(false)
     setVisible(false)
@@ -50,7 +58,7 @@ export default function OfferPopup({ offers }) {
     <>
       <AnimatePresence>
         {visible && (
-          <motion.div
+          <m.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -58,7 +66,7 @@ export default function OfferPopup({ offers }) {
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
             onClick={minimize}
           >
-            <motion.div
+            <m.div
               initial={{ scale: 0.8, opacity: 0, y: 40 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.8, opacity: 0, y: 40 }}
@@ -73,13 +81,13 @@ export default function OfferPopup({ offers }) {
                     className="absolute top-4 right-4 w-8 h-8 bg-white/20 rounded-full flex items-center justify-center hover:bg-white/30 transition-colors cursor-pointer">
                     <X className="w-4 h-4" />
                   </button>
-                  <motion.div
+                  <m.div
                     animate={{ scale: [1, 1.1, 1] }}
                     transition={{ duration: 2, repeat: Infinity }}
                     className="text-6xl mb-4"
                   >
                     {active.emoji}
-                  </motion.div>
+                  </m.div>
                   <span className="inline-block px-4 py-1.5 bg-white/20 rounded-full text-xs font-bold tracking-wide uppercase mb-3">
                     🔥 {active.badge}
                   </span>
@@ -105,22 +113,22 @@ export default function OfferPopup({ offers }) {
                     </svg>
                     Auto-minimizes in {countdown}s
                   </div>
-                  <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
+                  <m.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
                     onClick={minimize}
                     className="w-full py-3.5 bg-primary text-white font-bold rounded-xl hover:bg-primary-dark transition-colors cursor-pointer"
                   >
                     {active.buttonText}
-                  </motion.button>
+                  </m.button>
                 </div>
               </div>
-            </motion.div>
-          </motion.div>
+            </m.div>
+          </m.div>
         )}
       </AnimatePresence>
 
       <AnimatePresence>
         {minimized && (
-          <motion.button
+          <m.button
             initial={{ scale: 0, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0, opacity: 0 }}
@@ -130,7 +138,7 @@ export default function OfferPopup({ offers }) {
           >
             <span className="text-xl">{active.emoji}</span>
             <span className="text-sm font-bold whitespace-nowrap">{active.badge}</span>
-          </motion.button>
+          </m.button>
         )}
       </AnimatePresence>
     </>

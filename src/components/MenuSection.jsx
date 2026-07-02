@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import MenuCard from './MenuCard'
 
 export default function MenuSection({ activeCategory, searchQuery, menu, categories }) {
@@ -35,10 +35,10 @@ export default function MenuSection({ activeCategory, searchQuery, menu, categor
         </div>
 
         {filteredItems.length === 0 ? (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center py-16">
+          <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center py-16">
             <span className="text-6xl block mb-4" aria-hidden="true">🔍</span>
             <p className="text-gray-500 text-lg">No items found</p>
-          </motion.div>
+          </m.div>
         ) : !isFiltered ? (
           <div className="space-y-10">
             {Object.entries(grouped).map(([catId, { category, items }]) => (

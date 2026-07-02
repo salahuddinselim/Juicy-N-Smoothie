@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { m, AnimatePresence } from 'framer-motion'
 import { ChevronDown, ChevronUp } from 'lucide-react'
 
 export default function SpecialOffer({ offers }) {
@@ -14,12 +14,12 @@ export default function SpecialOffer({ offers }) {
       <div className="absolute inset-0 bg-black/30" />
       <div className="max-w-5xl mx-auto relative z-10">
         <div className="flex items-center justify-between mb-6">
-          <motion.h2
+          <m.h2
             initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
             className="font-heading text-2xl md:text-3xl font-bold text-white"
           >
             🔥 Today's Offers
-          </motion.h2>
+          </m.h2>
           <button onClick={() => setExpanded(!expanded)}
             aria-label={expanded ? 'Minimize offers' : 'Show offers'}
             className="flex items-center gap-1.5 px-4 py-2 bg-white/15 text-white rounded-full text-sm font-bold hover:bg-white/25 transition-all cursor-pointer"
@@ -30,14 +30,14 @@ export default function SpecialOffer({ offers }) {
 
         <AnimatePresence>
           {expanded && (
-            <motion.div
+            <m.div
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
               className="space-y-6 overflow-hidden"
             >
               {enabled.map((offer, i) => (
-                <motion.div
+                <m.div
                   key={offer.id}
                   initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
                   transition={{ delay: i * 0.1 }}
@@ -51,19 +51,19 @@ export default function SpecialOffer({ offers }) {
                     <h3 className="font-heading text-xl md:text-2xl font-bold text-white mb-1">{offer.deal}</h3>
                     <p className="text-white/70 text-sm md:text-base">{offer.description}</p>
                   </div>
-                  <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
+                  <m.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
                     className="mt-4 md:mt-0 md:flex-shrink-0 px-6 py-3 bg-white text-primary font-bold rounded-full hover:shadow-lg transition-all cursor-pointer whitespace-nowrap"
                   >
                     {offer.buttonText}
-                  </motion.button>
-                </motion.div>
+                  </m.button>
+                </m.div>
               ))}
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
 
         {!expanded && (
-          <motion.div
+          <m.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             className="text-center"
@@ -71,7 +71,7 @@ export default function SpecialOffer({ offers }) {
             <p className="text-white/60 text-sm">
               {enabled.length} offer{enabled.length > 1 ? 's' : ''} available — tap Show to view
             </p>
-          </motion.div>
+          </m.div>
         )}
       </div>
     </section>

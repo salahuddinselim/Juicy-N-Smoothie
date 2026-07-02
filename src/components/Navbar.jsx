@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useCallback } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { m, AnimatePresence } from 'framer-motion'
 import { Search, Menu, X } from 'lucide-react'
 
 export default function Navbar({ darkMode, setDarkMode, searchQuery, setSearchQuery, mobileMenuOpen, setMobileMenuOpen, activeCategory, setActiveCategory, data }) {
@@ -48,20 +48,20 @@ export default function Navbar({ darkMode, setDarkMode, searchQuery, setSearchQu
 
   return (
     <header>
-      <motion.nav
+      <m.nav
         initial={{ y: -100 }} animate={{ y: 0 }}
         className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${scrolled ? 'glass-nav shadow-lg' : ''}`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16 md:h-20">
-            <motion.div className="flex items-center gap-3 cursor-pointer" whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
+            <m.div className="flex items-center gap-3 cursor-pointer" whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
               onClick={() => { window.scrollTo({ top: 0, behavior: 'smooth' }); setMobileMenuOpen(false); setSearchQuery(''); setShowSuggestions(false) }}>
               <span className="text-3xl md:text-4xl">🍹</span>
               <div>
                 <span className="font-heading text-xl md:text-2xl font-bold text-secondary dark:text-white">{data.restaurant.name}</span>
                 <p className="text-xs text-gray-500 dark:text-gray-400 -mt-1 hidden sm:block">Digital Menu</p>
               </div>
-            </motion.div>
+            </m.div>
 
             <div className="hidden md:flex flex-1 max-w-md mx-8">
               <div className="relative w-full">
@@ -87,12 +87,12 @@ export default function Navbar({ darkMode, setDarkMode, searchQuery, setSearchQu
             </div>
 
             <div className="flex items-center gap-3">
-              <motion.button whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}
+              <m.button whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}
                 onClick={() => setDarkMode(!darkMode)}
                 aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
                 className="w-10 h-10 rounded-full bg-white/50 dark:bg-[#1a2e25]/50 flex items-center justify-center text-xl cursor-pointer hover:shadow-md transition-shadow">
                 {darkMode ? '🌙' : '☀️'}
-              </motion.button>
+              </m.button>
               <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                 aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
                 className="md:hidden w-10 h-10 rounded-full bg-white/50 dark:bg-[#1a2e25]/50 flex items-center justify-center cursor-pointer">
@@ -103,7 +103,7 @@ export default function Navbar({ darkMode, setDarkMode, searchQuery, setSearchQu
 
           <AnimatePresence>
             {mobileMenuOpen && (
-              <motion.div initial={{ opacity: 0, maxHeight: 0 }} animate={{ opacity: 1, maxHeight: 600 }} exit={{ opacity: 0, maxHeight: 0 }} className="md:hidden pb-4 space-y-4 overflow-hidden">
+              <m.div initial={{ opacity: 0, maxHeight: 0 }} animate={{ opacity: 1, maxHeight: 600 }} exit={{ opacity: 0, maxHeight: 0 }} className="md:hidden pb-4 space-y-4 overflow-hidden">
                 <div className="relative">
                   <input type="text" value={searchQuery} onChange={(e) => handleSearchChange(e.target.value)}
                     onFocus={() => { if (suggestions.length) setShowSuggestions(true) }}
@@ -139,11 +139,11 @@ export default function Navbar({ darkMode, setDarkMode, searchQuery, setSearchQu
                     ))}
                   </div>
                 </div>
-              </motion.div>
+              </m.div>
             )}
           </AnimatePresence>
         </div>
-      </motion.nav>
+      </m.nav>
     </header>
   )
 }

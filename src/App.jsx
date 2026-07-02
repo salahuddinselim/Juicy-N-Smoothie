@@ -1,5 +1,4 @@
 import { useState, useEffect, lazy, Suspense } from 'react'
-import { motion } from 'framer-motion'
 import defaultData, { getData, saveData, getDataUrl } from './data'
 import LoadingScreen from './components/LoadingScreen'
 import Navbar from './components/Navbar'
@@ -68,9 +67,7 @@ function App() {
       />
       <main>
         <HeroSection data={data} />
-        <div className="hidden md:block">
-          <CategoryTabs activeCategory={activeCategory} setActiveCategory={setActiveCategory} categories={data.categories} />
-        </div>
+        <CategoryTabs activeCategory={activeCategory} setActiveCategory={setActiveCategory} categories={data.categories} />
         <MenuSection activeCategory={activeCategory} searchQuery={searchQuery} menu={data.menu} categories={data.categories} />
         <SpecialOffer offers={data.offers || (data.todayOffer?.enabled ? [data.todayOffer] : [])} />
         <AboutSection data={data} />
