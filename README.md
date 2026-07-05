@@ -150,6 +150,7 @@ Copy `.env.example` to `.env` and fill in:
 | `RESEND_API_KEY` | Yes (for the comment form) | Auth key for the [Resend](https://resend.com/api-keys) API |
 | `FROM_EMAIL` | No | Sender address for feedback emails (default: `onboarding@resend.dev`) |
 | `TO_EMAIL` | No | Where feedback emails are delivered |
+| `ALLOWED_ORIGIN` | No | Origin allowed to call the comment endpoint via CORS (default: `https://juicynsmoothie.netlify.app`) |
 
 These are read by `netlify/functions/send-comment.js` at runtime — set them in the **Netlify dashboard** (Site settings → Environment variables) for production, not just locally.
 

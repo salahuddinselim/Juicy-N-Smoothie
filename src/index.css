@@ -36,6 +36,14 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+h1, h2, h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
 .dark body {
   background: #0f231a;
   color: #f3f4f6;

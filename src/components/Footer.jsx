@@ -1,7 +1,7 @@
 import { m } from 'framer-motion'
 import { Facebook, Instagram, Twitter, Linkedin } from 'lucide-react'
 
-export default function Footer({ data, onAdminClick }) {
+export default function Footer({ data }) {
   const socialLinks = [
     { icon: Facebook, href: data.social?.facebook || '#' },
     { icon: Instagram, href: data.social?.instagram || '#' },
@@ -40,10 +40,11 @@ export default function Footer({ data, onAdminClick }) {
           <p className="text-white/60 text-sm mb-2">
             A <span className="text-accent font-semibold">{data.sabrware?.name || 'SabrWare'}</span> Product
           </p>
-          <button onClick={onAdminClick}
-            className="text-white/30 text-xs hover:text-white/60 transition-colors cursor-pointer" aria-label="Open admin panel">
-            ⚙️ Admin Panel
-          </button>
+          <div className="flex justify-center gap-4 text-xs">
+            <a href="/privacy.html" className="text-white/40 hover:text-white/70 transition-colors cursor-pointer">Privacy Policy</a>
+            <span className="text-white/20">·</span>
+            <a href="/terms.html" className="text-white/40 hover:text-white/70 transition-colors cursor-pointer">Terms of Service</a>
+          </div>
           <p className="text-white/20 text-xs mt-3 select-none">
             © 2024 {data.restaurant.name}. All rights reserved.
           </p>

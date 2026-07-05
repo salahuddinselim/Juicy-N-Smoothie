@@ -52,13 +52,13 @@ export default function CommentForm() {
             <label htmlFor="comment-name" className="block text-sm font-medium text-gray-600 dark:text-gray-400 mb-1">Name</label>
             <input id="comment-name" type="text" value={form.name} onChange={e => handleChange('name', e.target.value)}
               placeholder="Your name" required
-              className="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#0f231a] text-sm focus:outline-none focus:border-primary transition-colors" />
+              className="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#0f231a] text-base focus:outline-none focus:border-primary transition-colors" />
           </div>
           <div>
             <label htmlFor="comment-email" className="block text-sm font-medium text-gray-600 dark:text-gray-400 mb-1">Email</label>
             <input id="comment-email" type="email" value={form.email} onChange={e => handleChange('email', e.target.value)}
               placeholder="your@email.com" required
-              className="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#0f231a] text-sm focus:outline-none focus:border-primary transition-colors" />
+              className="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#0f231a] text-base focus:outline-none focus:border-primary transition-colors" />
           </div>
         </div>
 
@@ -67,7 +67,7 @@ export default function CommentForm() {
           <textarea id="comment-message" value={form.message} onChange={e => handleChange('message', e.target.value)}
             placeholder="Share your experience, suggestions, or feedback..."
             rows={4} required
-            className="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#0f231a] text-sm focus:outline-none focus:border-primary transition-colors resize-none" />
+            className="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#0f231a] text-base focus:outline-none focus:border-primary transition-colors resize-none" />
         </div>
 
         <div>
@@ -87,8 +87,8 @@ export default function CommentForm() {
         </div>
 
         <m.button type="submit" disabled={sending}
-          whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
-          className="w-full py-3 bg-primary text-white font-bold rounded-xl hover:bg-primary-dark transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
+          whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.95 }}
+          className="w-full py-3 bg-primary text-white font-bold rounded-full hover:bg-primary-dark transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
           {sending ? (
             <>
               <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">

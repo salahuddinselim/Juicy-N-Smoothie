@@ -1,12 +1,14 @@
+import { useState } from 'react'
 import { m } from 'framer-motion'
 import { Phone, Instagram, Facebook, Clock, MapPin } from 'lucide-react'
 import CommentForm from './CommentForm'
 
 export default function ContactSection({ data }) {
+  const [mapActive, setMapActive] = useState(false)
   const contactItems = [
     { icon: Phone, label: 'Phone', value: data.restaurant.phone, href: `tel:${data.restaurant.phone.replace(/[^0-9+]/g, '')}` },
-    { icon: Instagram, label: 'Instagram', value: '@juicy_nsmoothie', href: 'https://instagram.com', isSocial: true },
-    { icon: Facebook, label: 'Facebook', value: '@JuicyNSmoothie', href: 'https://facebook.com', isSocial: true },
+    { icon: Instagram, label: 'Instagram', value: '@juicy_nsmoothie', href: data.social?.instagram || '#', isSocial: true },
+    { icon: Facebook, label: 'Facebook', value: '@JuicyNSmoothie', href: data.social?.facebook || '#', isSocial: true },
     { icon: Clock, label: 'Hours', value: data.restaurant.hours, href: '#' },
   ]
 
@@ -38,11 +40,20 @@ export default function ContactSection({ data }) {
             <MapPin className="w-5 h-5" aria-hidden="true" />
             <span>Location</span>
           </div>
-          <div className="h-48 md:h-64 w-full rounded-xl overflow-hidden shadow-inner">
+          <div className="relative h-48 md:h-64 w-full rounded-xl overflow-hidden shadow-inner">
             <iframe title="Juicy N Smoothie Location"
               src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d14600.755647941447!2d90.40346808715817!3d23.811880500000015!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3755c72417d4fd31%3A0x338ff98cff5b4568!2sJuicy%20N%20Smoothie!5e0!3m2!1sen!2sbd!4v1778789175762!5m2!1sen!2sbd"
               width="100%" height="100%" style={{ border: 0 }} allowFullScreen loading="lazy" referrerPolicy="no-referrer-when-downgrade">
             </iframe>
+            {!mapActive && (
+              <button type="button" onClick={() => setMapActive(true)}
+                aria-label="Activate map to interact with it"
+                className="absolute inset-0 w-full h-full flex items-center justify-center bg-black/20 hover:bg-black/30 transition-colors cursor-pointer">
+                <span className="px-4 py-2 bg-white dark:bg-[#1a2e25] text-gray-700 dark:text-gray-200 text-sm font-semibold rounded-full shadow-lg">
+                  Tap to interact with map
+                </span>
+              </button>
+            )}
           </div>
         </m.div>
 

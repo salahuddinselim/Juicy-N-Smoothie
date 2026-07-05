@@ -1,5 +1,6 @@
-import { useState, useEffect, lazy, Suspense } from 'react'
-import defaultData, { getData, saveData, getDataUrl } from './data'
+import { useState, useEffect } from 'react'
+import { getData } from './data'
+import { fetchSiteData } from './lib/fetchSiteData'
 import LoadingScreen from './components/LoadingScreen'
 import Navbar from './components/Navbar'
 import HeroSection from './components/HeroSection'
@@ -12,8 +13,7 @@ import ContactSection from './components/ContactSection'
 import Footer from './components/Footer'
 import MobileBottomNav from './components/MobileBottomNav'
 import ToastContainer from './components/Toast'
-
-const AdminPanel = lazy(() => import('./components/AdminPanel'))
+import OrderFab from './components/OrderFab'
 
 function App() {
   const [data, setData] = useState(null)
@@ -21,38 +21,20 @@ function App() {
   const [activeCategory, setActiveCategory] = useState('all')
   const [searchQuery, setSearchQuery] = useState('')
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const [adminOpen, setAdminOpen] = useState(false)
-  const [adminTab, setAdminTab] = useState('menu')
-  const [editItem, setEditItem] = useState(null)
 
   useEffect(() => {
     const savedTheme = localStorage.getItem('jns_theme')
     if (savedTheme === 'dark') setDarkMode(true)
-    const dataUrl = getDataUrl()
-    if (dataUrl) {
-      fetch(dataUrl)
-        .then(res => { if (!res.ok) throw new Error('Fetch failed'); return res.json() })
-        .then(remote => {
-          const merged = { ...defaultData, ...remote, menu: remote.menu || defaultData.menu, categories: remote.categories || defaultData.categories }
-          setData(merged)
-        })
-        .catch(() => {
-          setData(getData())
-        })
-    } else {
-      setData(getData())
-    }
+
+    fetchSiteData()
+      .then(sanityData => setData(sanityData || getData()))
+      .catch(() => setData(getData()))
   }, [])
 
   useEffect(() => {
     if (darkMode) { document.documentElement.classList.add('dark'); localStorage.setItem('jns_theme', 'dark') }
     else { document.documentElement.classList.remove('dark'); localStorage.setItem('jns_theme', 'light') }
   }, [darkMode])
-
-  const saveSiteData = (newData) => {
-    setData(newData)
-    saveData(newData)
-  }
 
   if (!data) return <LoadingScreen />
 
@@ -74,21 +56,10 @@ function App() {
         <ContactSection data={data} />
       </main>
       <OfferPopup offers={data.offers || (data.todayOffer?.enabled ? [data.todayOffer] : [])} />
-      <Footer data={data} onAdminClick={() => setAdminOpen(true)} />
+      <Footer data={data} />
       <MobileBottomNav />
+      <OrderFab data={data} />
       <div className="h-20 md:hidden" />
-      {adminOpen && (
-        <Suspense fallback={
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-            <div className="text-white text-lg font-bold">Loading admin panel...</div>
-          </div>
-        }>
-          <AdminPanel
-            data={data} onSave={saveSiteData} onClose={() => setAdminOpen(false)}
-            tab={adminTab} setTab={setAdminTab} editItem={editItem} setEditItem={setEditItem}
-          />
-        </Suspense>
-      )}
       <ToastContainer />
     </div>
   )

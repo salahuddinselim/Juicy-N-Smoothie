@@ -9,7 +9,7 @@ export default function SpecialOffer({ offers }) {
   if (enabled.length === 0) return null
 
   return (
-    <section id="offer" className="py-16 px-4 relative overflow-hidden">
+    <section id="offer" className="pt-16 pb-28 md:pb-16 px-4 relative overflow-hidden">
       <div className="absolute inset-0 animated-gradient" />
       <div className="absolute inset-0 bg-black/30" />
       <div className="max-w-5xl mx-auto relative z-10">
@@ -69,7 +69,7 @@ export default function SpecialOffer({ offers }) {
             className="text-center"
           >
             <p className="text-white/60 text-sm">
-              {enabled.length} offer{enabled.length > 1 ? 's' : ''} available — tap Show to view
+              {enabled.length} offer{enabled.length > 1 ? 's' : ''} available, tap Show to view
             </p>
           </m.div>
         )}

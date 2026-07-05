@@ -3,7 +3,7 @@ import { ChevronDown } from 'lucide-react'
 
 export default function HeroSection({ data }) {
   return (
-    <section className="min-h-screen relative flex items-center justify-center overflow-hidden pt-20">
+    <section id="hero" className="min-h-screen relative flex items-center justify-center overflow-hidden pt-20">
       <div className="absolute inset-0 hero-gradient" />
       <div className="hidden md:block absolute inset-0 overflow-hidden">
         <m.div animate={{ scale: [1, 1.2, 1], rotate: [0, 180, 360] }} transition={{ duration: 20, repeat: Infinity, ease: "linear" }}

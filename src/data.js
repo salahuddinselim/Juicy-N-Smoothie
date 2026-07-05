@@ -162,8 +162,6 @@ const defaultData = {
   }
 }
 
-const DATA_URL_KEY = 'jns_data_url'
-
 export function getData() {
   try {
     const stored = localStorage.getItem('jns_data')
@@ -173,37 +171,6 @@ export function getData() {
     }
   } catch (e) { /* ignore */ }
   return defaultData
-}
-
-export function saveData(data) {
-  try {
-    localStorage.setItem('jns_data', JSON.stringify(data))
-    return true
-  } catch (e) { return false }
-}
-
-export function resetData() {
-  localStorage.removeItem('jns_data')
-  localStorage.removeItem(DATA_URL_KEY)
-}
-
-export function getDataUrl() {
-  return localStorage.getItem(DATA_URL_KEY)
-}
-
-export function setDataUrl(url) {
-  if (url) localStorage.setItem(DATA_URL_KEY, url)
-  else localStorage.removeItem(DATA_URL_KEY)
-}
-
-export function exportDataAsJson(data) {
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = 'menu-data.json'
-  a.click()
-  URL.revokeObjectURL(url)
 }
 
 export default defaultData

@@ -109,7 +109,7 @@ export default function Navbar({ darkMode, setDarkMode, searchQuery, setSearchQu
                     onFocus={() => { if (suggestions.length) setShowSuggestions(true) }}
                     onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
                     placeholder="Search menu..." aria-label="Search menu"
-                    className="w-full px-5 py-2.5 rounded-full bg-white/80 dark:bg-[#1a2e25]/80 border border-gray-200 dark:border-gray-700 focus:outline-none focus:border-primary text-sm" />
+                    className="w-full px-5 py-2.5 rounded-full bg-white/80 dark:bg-[#1a2e25]/80 border border-gray-200 dark:border-gray-700 focus:outline-none focus:border-primary text-base" />
                   <Search className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" aria-hidden="true" />
                   {showSuggestions && (
                     <div role="listbox" aria-label="Search suggestions"
