@@ -225,10 +225,29 @@ button,
   transform: scale(0.95);
 }
 
+.category-btn {
+  position: relative;
+  overflow: hidden;
+}
+
 .category-btn.active {
-  background: linear-gradient(135deg, var(--primary) 0%, #8cc0a8 100%);
   border-color: transparent;
   color: white;
+}
+
+.category-btn-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.category-btn-indicator {
+  position: absolute;
+  inset: 0;
+  border-radius: 50px;
+  background: linear-gradient(135deg, var(--primary) 0%, #8cc0a8 100%);
   box-shadow: 0 8px 25px rgba(116, 168, 146, 0.4);
 }
 

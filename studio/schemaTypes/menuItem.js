@@ -71,6 +71,13 @@ export default {
         },
       ],
     },
+    {
+      name: 'ingredients',
+      title: 'Ingredients',
+      type: 'array',
+      of: [{ type: 'string' }],
+      description: 'Shown in the item detail view when a customer taps the photo.',
+    },
     { name: 'order', title: 'Sort Order', type: 'number' },
   ],
   orderings: [

@@ -1,4 +1,20 @@
-import { m } from 'framer-motion'
+import { useEffect, useRef } from 'react'
+import { m, useInView, useMotionValue, useTransform, animate } from 'framer-motion'
+
+function CountUp({ target, suffix = '' }) {
+  const ref = useRef(null)
+  const inView = useInView(ref, { once: true })
+  const count = useMotionValue(0)
+  const rounded = useTransform(count, latest => `${Math.round(latest)}${suffix}`)
+
+  useEffect(() => {
+    if (!inView) return
+    const controls = animate(count, target, { duration: 1.2, ease: 'easeOut' })
+    return controls.stop
+  }, [inView, target, count])
+
+  return <m.span ref={ref}>{rounded}</m.span>
+}
 
 export default function AboutSection({ data }) {
   return (
@@ -30,13 +46,20 @@ export default function AboutSection({ data }) {
               Everything on the menu is cooked to order, not held under a heat lamp. A pizza at 8pm on a Friday tastes the same as one at noon on a Tuesday.
             </p>
             <div className="grid grid-cols-3 gap-6">
-              {[{ number: `${data.menu.length}+`, label: 'Menu Items' }, { number: `${data.categories.length - 1}`, label: 'Categories' }, { number: 'Fresh', label: 'Cooked to Order' }].map((stat, i) => (
-                <m.div key={i} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
-                  transition={{ delay: i * 0.1 }} className="text-center">
-                  <span className="text-2xl md:text-3xl font-bold text-primary">{stat.number}</span>
-                  <p className="text-sm text-gray-500">{stat.label}</p>
-                </m.div>
-              ))}
+              <m.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center">
+                <span className="text-2xl md:text-3xl font-bold text-primary"><CountUp target={data.menu.length} suffix="+" /></span>
+                <p className="text-sm text-gray-500">Menu Items</p>
+              </m.div>
+              <m.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
+                transition={{ delay: 0.1 }} className="text-center">
+                <span className="text-2xl md:text-3xl font-bold text-primary"><CountUp target={data.categories.length - 1} /></span>
+                <p className="text-sm text-gray-500">Categories</p>
+              </m.div>
+              <m.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
+                transition={{ delay: 0.2 }} className="text-center">
+                <span className="text-2xl md:text-3xl font-bold text-primary">Fresh</span>
+                <p className="text-sm text-gray-500">Cooked to Order</p>
+              </m.div>
             </div>
           </m.div>
         </div>

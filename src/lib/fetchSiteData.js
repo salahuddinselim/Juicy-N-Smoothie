@@ -13,6 +13,7 @@ const SITE_QUERY = `{
     price,
     discountPrice,
     discountEndsAt,
+    ingredients,
     photo
   },
   "offers": *[_type == "offer"] | order(order asc) {

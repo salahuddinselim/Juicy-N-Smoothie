@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { m } from 'framer-motion'
+import { Star } from 'lucide-react'
 import { showToast } from './Toast'
 
 export default function CommentForm() {
@@ -73,16 +74,19 @@ export default function CommentForm() {
         <div>
           <p className="block text-sm font-medium text-gray-600 dark:text-gray-400 mb-1">Rating</p>
           <div className="flex gap-1">
-            {[1, 2, 3, 4, 5].map(star => (
-              <button key={star} type="button"
-                onClick={() => handleChange('rating', star === form.rating ? 0 : star)}
-                onMouseEnter={() => setHoveredStar(star)}
-                onMouseLeave={() => setHoveredStar(0)}
-                aria-label={`Rate ${star} star${star > 1 ? 's' : ''}`}
-                className={`text-2xl transition-all cursor-pointer ${star <= (hoveredStar || form.rating) ? 'scale-110 drop-shadow-sm' : 'grayscale opacity-25 hover:opacity-50'}`}>
-                ⭐
-              </button>
-            ))}
+            {[1, 2, 3, 4, 5].map(star => {
+              const active = star <= (hoveredStar || form.rating)
+              return (
+                <button key={star} type="button"
+                  onClick={() => handleChange('rating', star === form.rating ? 0 : star)}
+                  onMouseEnter={() => setHoveredStar(star)}
+                  onMouseLeave={() => setHoveredStar(0)}
+                  aria-label={`Rate ${star} star${star > 1 ? 's' : ''}`}
+                  className={`transition-all cursor-pointer ${active ? 'scale-110 text-accent' : 'text-gray-300 dark:text-gray-600 hover:text-accent/50'}`}>
+                  <Star className="w-6 h-6" fill={active ? 'currentColor' : 'none'} strokeWidth={2} />
+                </button>
+              )
+            })}
           </div>
         </div>
 

@@ -1,9 +1,11 @@
+import { Home, UtensilsCrossed, Flame, Phone } from 'lucide-react'
+
 export default function MobileBottomNav() {
   const navItems = [
-    { href: '#hero', icon: '🏠', label: 'Home' },
-    { href: '#menu', icon: '🍽️', label: 'Menu' },
-    { href: '#offer', icon: '🔥', label: 'Offers' },
-    { href: '#contact', icon: '📞', label: 'Contact' },
+    { href: '#hero', icon: Home, label: 'Home' },
+    { href: '#menu', icon: UtensilsCrossed, label: 'Menu' },
+    { href: '#offer', icon: Flame, label: 'Offers' },
+    { href: '#contact', icon: Phone, label: 'Contact' },
   ]
 
   return (
@@ -14,7 +16,7 @@ export default function MobileBottomNav() {
             <a key={item.label} href={item.href}
               aria-label={item.label}
               className="mobile-nav-item flex flex-col items-center py-2 px-3 text-gray-600 dark:text-gray-400 cursor-pointer">
-              <span className="text-xl" aria-hidden="true">{item.icon}</span>
+              <item.icon className="w-5 h-5" strokeWidth={2} aria-hidden="true" />
               <span className="text-xs mt-1">{item.label}</span>
             </a>
           ))}

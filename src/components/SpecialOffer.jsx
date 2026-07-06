@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { m, AnimatePresence } from 'framer-motion'
-import { ChevronDown, ChevronUp } from 'lucide-react'
+import { ChevronDown, ChevronUp, Flame } from 'lucide-react'
 
 export default function SpecialOffer({ offers }) {
   const enabled = offers?.filter(o => o.enabled) || []
@@ -16,9 +16,9 @@ export default function SpecialOffer({ offers }) {
         <div className="flex items-center justify-between mb-6">
           <m.h2
             initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
-            className="font-heading text-2xl md:text-3xl font-bold text-white"
+            className="font-heading text-2xl md:text-3xl font-bold text-white inline-flex items-center gap-2"
           >
-            🔥 Today's Offers
+            <Flame className="w-6 h-6 md:w-7 md:h-7" fill="currentColor" aria-hidden="true" /> Today's Offers
           </m.h2>
           <button onClick={() => setExpanded(!expanded)}
             aria-label={expanded ? 'Minimize offers' : 'Show offers'}
@@ -45,8 +45,8 @@ export default function SpecialOffer({ offers }) {
                 >
                   <div className="text-5xl md:text-6xl mb-4 md:mb-0 md:flex-shrink-0" aria-hidden="true">{offer.emoji}</div>
                   <div className="flex-1">
-                    <span className="inline-block px-3 py-1 bg-white/20 text-white text-xs font-bold rounded-full mb-2">
-                      🔥 {offer.badge}
+                    <span className="inline-flex items-center gap-1 px-3 py-1 bg-white/20 text-white text-xs font-bold rounded-full mb-2">
+                      <Flame className="w-3.5 h-3.5" fill="currentColor" aria-hidden="true" /> {offer.badge}
                     </span>
                     <h3 className="font-heading text-xl md:text-2xl font-bold text-white mb-1">{offer.deal}</h3>
                     <p className="text-white/70 text-sm md:text-base">{offer.description}</p>

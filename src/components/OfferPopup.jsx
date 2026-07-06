@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { m, AnimatePresence } from 'framer-motion'
-import { X } from 'lucide-react'
+import { X, Flame } from 'lucide-react'
 
 const DISMISS_KEY = 'jns_offer_dismissed_date'
 
@@ -124,8 +124,8 @@ export default function OfferPopup({ offers }) {
                       >
                         {active.emoji}
                       </m.div>
-                      <span className="inline-block px-4 py-1.5 bg-white/20 rounded-full text-xs font-bold tracking-wide uppercase mb-3">
-                        🔥 {active.badge}
+                      <span className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-white/20 rounded-full text-xs font-bold tracking-wide uppercase mb-3">
+                        <Flame className="w-3.5 h-3.5" fill="currentColor" aria-hidden="true" /> {active.badge}
                       </span>
                       <h2 className="font-heading text-2xl md:text-3xl font-bold mb-2">{active.title}</h2>
                       <p className="text-white/90 text-lg font-semibold">{active.deal}</p>

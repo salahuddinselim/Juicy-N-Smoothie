@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { m } from 'framer-motion'
+import { Flame } from 'lucide-react'
 
 function PriceDisplay({ price, originalPrice }) {
   const hasDiscount = originalPrice && originalPrice > price
@@ -11,9 +12,10 @@ function PriceDisplay({ price, originalPrice }) {
   )
 }
 
-export default function MenuCard({ item, index }) {
+export default function MenuCard({ item, index, onSelect }) {
   const [imgSrc, setImgSrc] = useState(item.image)
   const [imgFailed, setImgFailed] = useState(false)
+  const [imgLoaded, setImgLoaded] = useState(false)
   const hasSizes = item.sizes && item.sizes.length > 0
   const hasPrice = item.price !== undefined && item.price !== null
   const hasDiscount = item.originalPrice && item.originalPrice > item.price
@@ -32,22 +34,27 @@ export default function MenuCard({ item, index }) {
     <m.article
       initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }} transition={{ delay: index * 0.04 }}
+      onClick={() => onSelect?.(item)}
       className="menu-card group"
     >
       <div className="relative aspect-[4/3] overflow-hidden bg-gray-100 dark:bg-gray-800">
         {imgSrc ? (
-          <img src={imgSrc} alt={item.name}
-            onError={handleImgError}
-            className="w-full h-full object-cover"
-            loading="lazy"
-            width={400} height={300} />
+          <>
+            {!imgLoaded && <div className="absolute inset-0 shimmer" aria-hidden="true" />}
+            <img src={imgSrc} alt={item.name}
+              onError={handleImgError}
+              onLoad={() => setImgLoaded(true)}
+              className={`w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-110 ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
+              loading="lazy"
+              width={400} height={300} />
+          </>
         ) : (
           <div className="w-full h-full flex items-center justify-center text-5xl bg-gradient-to-br from-primary/20 to-accent/20" aria-label="Menu item placeholder">🍽️</div>
         )}
         {(hasDiscount || hasSizeDiscount) && (
           <div className="absolute top-2 left-2 z-10">
             <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-red-500 text-white text-xs font-bold rounded-full shadow-lg">
-              🔥 Discount
+              <Flame className="w-3 h-3" fill="currentColor" aria-hidden="true" /> Discount
             </span>
           </div>
         )}

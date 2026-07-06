@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useCallback } from 'react'
 import { m, AnimatePresence } from 'framer-motion'
 import { Search, Menu, X } from 'lucide-react'
+import { getCategoryIcon } from '../lib/categoryIcons'
 
 export default function Navbar({ darkMode, setDarkMode, searchQuery, setSearchQuery, mobileMenuOpen, setMobileMenuOpen, activeCategory, setActiveCategory, data }) {
   const [scrolled, setScrolled] = useState(false)
@@ -38,7 +39,7 @@ export default function Navbar({ darkMode, setDarkMode, searchQuery, setSearchQu
 
   const categoryLinks = useMemo(() =>
     data.categories.filter(c => c.id !== 'all').map(c => ({
-      id: c.id, href: '#menu', label: c.name, icon: c.icon, action: () => {
+      id: c.id, href: '#menu', label: c.name, action: () => {
         setActiveCategory(c.id)
         setShowSuggestions(false)
       }
@@ -128,15 +129,18 @@ export default function Navbar({ darkMode, setDarkMode, searchQuery, setSearchQu
                 <div>
                   <p className="text-[11px] text-gray-400 dark:text-gray-500 font-semibold uppercase tracking-widest px-1 mb-3" id="category-heading">Browse Categories</p>
                   <div className="grid grid-cols-2 gap-2" role="list" aria-labelledby="category-heading">
-                    {categoryLinks.map(link => (
-                      <a key={link.id} href={link.href}
-                        onClick={() => { link.action(); setMobileMenuOpen(false) }}
-                        role="listitem"
-                        className={`flex items-center gap-3 px-4 py-3.5 rounded-2xl transition-all cursor-pointer border ${activeCategory === link.id ? 'bg-primary/15 border-primary/40 text-primary font-semibold' : 'bg-white/50 dark:bg-[#1a2e25]/50 border-gray-100 dark:border-gray-800 text-gray-700 dark:text-gray-300 hover:bg-primary/8 hover:border-primary/20'}`}>
-                        <span className="text-xl">{link.icon}</span>
-                        <span className="font-medium text-sm">{link.label}</span>
-                      </a>
-                    ))}
+                    {categoryLinks.map(link => {
+                      const Icon = getCategoryIcon(link.id)
+                      return (
+                        <a key={link.id} href={link.href}
+                          onClick={() => { link.action(); setMobileMenuOpen(false) }}
+                          role="listitem"
+                          className={`flex items-center gap-3 px-4 py-3.5 rounded-2xl transition-all cursor-pointer border ${activeCategory === link.id ? 'bg-primary/15 border-primary/40 text-primary font-semibold' : 'bg-white/50 dark:bg-[#1a2e25]/50 border-gray-100 dark:border-gray-800 text-gray-700 dark:text-gray-300 hover:bg-primary/8 hover:border-primary/20'}`}>
+                          <Icon className="w-5 h-5 flex-shrink-0" strokeWidth={2} aria-hidden="true" />
+                          <span className="font-medium text-sm">{link.label}</span>
+                        </a>
+                      )
+                    })}
                   </div>
                 </div>
               </m.div>

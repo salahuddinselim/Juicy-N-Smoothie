@@ -1,5 +1,5 @@
 import { m } from 'framer-motion'
-import { Facebook, Instagram, Twitter, Linkedin } from 'lucide-react'
+import { Facebook, Instagram, Twitter, Linkedin, ShieldCheck } from 'lucide-react'
 
 export default function Footer({ data }) {
   const socialLinks = [
@@ -34,8 +34,8 @@ export default function Footer({ data }) {
           </a>
         </div>
         <div className="border-t border-white/20 pt-6 mt-6">
-          <p className="text-white/50 text-xs mb-1">
-            🛡️ {data.sabrware?.tagline || 'Protected by SabrWare'}
+          <p className="text-white/50 text-xs mb-1 inline-flex items-center gap-1.5">
+            <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" /> {data.sabrware?.tagline || 'Protected by SabrWare'}
           </p>
           <p className="text-white/60 text-sm mb-2">
             A <span className="text-accent font-semibold">{data.sabrware?.name || 'SabrWare'}</span> Product
