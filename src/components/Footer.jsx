@@ -3,9 +3,9 @@ import { Facebook, Instagram, Twitter, Linkedin, ShieldCheck } from 'lucide-reac
 
 export default function Footer({ data }) {
   const socialLinks = [
-    { icon: Facebook, href: data.social?.facebook || '#' },
-    { icon: Instagram, href: data.social?.instagram || '#' },
-    { icon: Twitter, href: data.social?.twitter || '#' },
+    { icon: Facebook, name: 'Facebook', href: data.social?.facebook || '#' },
+    { icon: Instagram, name: 'Instagram', href: data.social?.instagram || '#' },
+    { icon: Twitter, name: 'Twitter', href: data.social?.twitter || '#' },
   ]
 
   return (
@@ -15,7 +15,7 @@ export default function Footer({ data }) {
           {socialLinks.map((link, i) => (
             <m.a key={i} href={link.href} target="_blank" rel="noopener noreferrer"
               whileHover={{ scale: 1.1, y: -5 }}
-              aria-label={`Follow us on ${link.icon.name}`}
+              aria-label={`Follow us on ${link.name}`}
               className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center hover:bg-primary transition-colors cursor-pointer">
               <link.icon className="w-5 h-5" aria-hidden="true" />
             </m.a>

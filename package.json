@@ -11,6 +11,7 @@
     "migrate:sanity": "node scripts/migrate-to-sanity.mjs"
   },
   "dependencies": {
+    "@netlify/blobs": "^8.2.0",
     "@sanity/client": "^6.24.1",
     "@sanity/image-url": "^1.1.0",
     "framer-motion": "^11.18.0",

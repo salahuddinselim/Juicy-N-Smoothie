@@ -3,8 +3,12 @@ import { m } from 'framer-motion'
 import { Star } from 'lucide-react'
 import { showToast } from './Toast'
 
+const MAX_NAME_LEN = 100
+const MAX_EMAIL_LEN = 254
+const MAX_MESSAGE_LEN = 2000
+
 export default function CommentForm() {
-  const [form, setForm] = useState({ name: '', email: '', message: '', rating: 0 })
+  const [form, setForm] = useState({ name: '', email: '', message: '', rating: 0, website: '' })
   const [sending, setSending] = useState(false)
   const [hoveredStar, setHoveredStar] = useState(0)
 
@@ -31,9 +35,12 @@ export default function CommentForm() {
         body: JSON.stringify(form),
       })
       const data = await res.json()
-      if (!res.ok) throw new Error(data.error || 'Failed to send')
+      if (!res.ok) {
+        if (res.status === 429) throw new Error('Too many submissions. Please try again in a bit.')
+        throw new Error(data.error || 'Failed to send')
+      }
       showToast('Thanks for your feedback! We will review it soon.')
-      setForm({ name: '', email: '', message: '', rating: 0 })
+      setForm({ name: '', email: '', message: '', rating: 0, website: '' })
     } catch (err) {
       showToast(err.message || 'Something went wrong. Please try again.', 'error')
     } finally {
@@ -48,17 +55,23 @@ export default function CommentForm() {
       <p className="text-sm text-gray-500 dark:text-gray-400 mb-5">We'd love to hear your thoughts!</p>
 
       <form onSubmit={handleSubmit} className="space-y-4">
+        {/* Honeypot: hidden from sighted users and screen readers, but bots that
+            autofill every input tend to fill it in. Server rejects silently. */}
+        <input type="text" name="website" value={form.website} onChange={e => handleChange('website', e.target.value)}
+          tabIndex={-1} autoComplete="off" aria-hidden="true"
+          className="absolute -left-[9999px] w-px h-px overflow-hidden" />
+
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label htmlFor="comment-name" className="block text-sm font-medium text-gray-600 dark:text-gray-400 mb-1">Name</label>
             <input id="comment-name" type="text" value={form.name} onChange={e => handleChange('name', e.target.value)}
-              placeholder="Your name" required
+              placeholder="Your name" required maxLength={MAX_NAME_LEN}
               className="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#0f231a] text-base focus:outline-none focus:border-primary transition-colors" />
           </div>
           <div>
             <label htmlFor="comment-email" className="block text-sm font-medium text-gray-600 dark:text-gray-400 mb-1">Email</label>
             <input id="comment-email" type="email" value={form.email} onChange={e => handleChange('email', e.target.value)}
-              placeholder="your@email.com" required
+              placeholder="your@email.com" required maxLength={MAX_EMAIL_LEN}
               className="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#0f231a] text-base focus:outline-none focus:border-primary transition-colors" />
           </div>
         </div>
@@ -67,7 +80,7 @@ export default function CommentForm() {
           <label htmlFor="comment-message" className="block text-sm font-medium text-gray-600 dark:text-gray-400 mb-1">Message</label>
           <textarea id="comment-message" value={form.message} onChange={e => handleChange('message', e.target.value)}
             placeholder="Share your experience, suggestions, or feedback..."
-            rows={4} required
+            rows={4} required maxLength={MAX_MESSAGE_LEN}
             className="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#0f231a] text-base focus:outline-none focus:border-primary transition-colors resize-none" />
         </div>
 

@@ -47,3 +47,4 @@ npm cache
 
 # Graphify tool output
 graphify-out/
+.gstack/

@@ -1,7 +1,19 @@
+import { getStore } from '@netlify/blobs'
+
 const RESEND_API_KEY = process.env.RESEND_API_KEY
 const FROM_EMAIL = process.env.FROM_EMAIL || 'onboarding@resend.dev'
 const TO_EMAIL = process.env.TO_EMAIL || 'juicynsmoothie@example.com'
 const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || 'https://juicynsmoothie.netlify.app'
+
+// Hard cap on the raw request body before it's even parsed, so an
+// oversized payload can't burn compute time in JSON.parse or string ops.
+const MAX_BODY_BYTES = 8 * 1024 // 8KB is generous for a name/email/message triple
+const MAX_NAME_LEN = 100
+const MAX_EMAIL_LEN = 254
+const MAX_MESSAGE_LEN = 2000
+
+const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000 // 10 minutes
+const RATE_LIMIT_MAX = 5 // 5 submissions per IP per window
 
 const escapeHtml = (str) =>
   String(str).replace(/[&<>"']/g, (c) => ({
@@ -12,7 +24,38 @@ const escapeHtml = (str) =>
     "'": '&#39;',
   }[c]))
 
-exports.handler = async (event) => {
+const getClientIp = (event) => {
+  // x-nf-client-connection-ip is set by Netlify's edge and can't be spoofed
+  // by the caller (unlike x-forwarded-for, which is attacker-controlled).
+  return event.headers['x-nf-client-connection-ip'] || event.headers['client-ip'] || 'unknown'
+}
+
+const checkRateLimit = async (ip) => {
+  if (ip === 'unknown') return { limited: false } // fail-open only when we truly can't identify the caller
+
+  try {
+    const store = getStore('rate-limits')
+    const key = `send-comment:${ip}`
+    const now = Date.now()
+
+    let record = await store.get(key, { type: 'json' })
+    if (!record || now > record.resetAt) {
+      record = { count: 0, resetAt: now + RATE_LIMIT_WINDOW_MS }
+    }
+
+    if (record.count >= RATE_LIMIT_MAX) {
+      return { limited: true, retryAfterSec: Math.ceil((record.resetAt - now) / 1000) }
+    }
+
+    record.count += 1
+    await store.setJSON(key, record)
+    return { limited: false }
+  } catch {
+    return { limited: false } // store unavailable — don't block legitimate traffic on our own infra failure
+  }
+}
+
+export const handler = async (event) => {
   const headers = {
     'Access-Control-Allow-Origin': ALLOWED_ORIGIN,
     'Access-Control-Allow-Headers': 'Content-Type',
@@ -32,21 +75,53 @@ exports.handler = async (event) => {
     return { statusCode: 500, headers, body: JSON.stringify({ error: 'Resend API key not configured' }) }
   }
 
+  const bodyBytes = event.isBase64Encoded
+    ? Buffer.byteLength(event.body || '', 'base64')
+    : Buffer.byteLength(event.body || '', 'utf8')
+  if (bodyBytes > MAX_BODY_BYTES) {
+    return { statusCode: 413, headers, body: JSON.stringify({ error: 'Payload too large' }) }
+  }
+
+  const ip = getClientIp(event)
+  const { limited, retryAfterSec } = await checkRateLimit(ip)
+  if (limited) {
+    return {
+      statusCode: 429,
+      headers: { ...headers, 'Retry-After': String(retryAfterSec) },
+      body: JSON.stringify({ error: 'Too many requests. Please try again later.' }),
+    }
+  }
+
   try {
-    const { name, email, message, rating } = JSON.parse(event.body)
+    const { name, email, message, rating, website } = JSON.parse(event.body)
+
+    // Honeypot: a field real users never see or fill in. Bots that
+    // autofill every input trip it. Report fake success so scripts don't
+    // learn to look for the field and adapt.
+    if (website) {
+      return { statusCode: 200, headers, body: JSON.stringify({ success: true }) }
+    }
 
     if (!name || !email || !message) {
       return { statusCode: 400, headers, body: JSON.stringify({ error: 'Name, email, and message are required' }) }
+    }
+
+    if (name.length > MAX_NAME_LEN || email.length > MAX_EMAIL_LEN || message.length > MAX_MESSAGE_LEN) {
+      return { statusCode: 400, headers, body: JSON.stringify({ error: 'One or more fields exceed the maximum length' }) }
     }
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return { statusCode: 400, headers, body: JSON.stringify({ error: 'Invalid email address' }) }
     }
 
-    const stars = rating ? '⭐'.repeat(rating) : 'Not rated'
+    const safeRating = Number.isInteger(rating) && rating >= 0 && rating <= 5 ? rating : 0
+    const stars = safeRating ? '⭐'.repeat(safeRating) : 'Not rated'
     const now = new Date().toLocaleString('en-BD', { timeZone: 'Asia/Dhaka' })
 
-    const safeName = escapeHtml(name)
+    // Strip control characters (including newlines) so a crafted name
+    // can't manipulate the email subject line.
+    const cleanName = String(name).replace(/[\r\n\t\x00-\x1f]/g, ' ').trim()
+    const safeName = escapeHtml(cleanName)
     const safeEmail = escapeHtml(email)
     const safeMessage = escapeHtml(message)
 
@@ -66,7 +141,7 @@ exports.handler = async (event) => {
       </div>
     `
 
-    const text = `New Comment from Juicy n Smoothie\n\nName: ${name}\nEmail: ${email}\nRating: ${stars}\nDate: ${now}\n\nMessage:\n${message}`
+    const text = `New Comment from Juicy n Smoothie\n\nName: ${cleanName}\nEmail: ${email}\nRating: ${stars}\nDate: ${now}\n\nMessage:\n${message}`
 
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
@@ -77,7 +152,7 @@ exports.handler = async (event) => {
       body: JSON.stringify({
         from: FROM_EMAIL,
         to: TO_EMAIL,
-        subject: `New comment from ${name} - Juicy n Smoothie`,
+        subject: `New comment from ${cleanName} - Juicy n Smoothie`,
         html,
         text,
         reply_to: email,
@@ -87,7 +162,9 @@ exports.handler = async (event) => {
     const data = await res.json()
 
     if (!res.ok) {
-      return { statusCode: 500, headers, body: JSON.stringify({ error: data.message || 'Failed to send email' }) }
+      // Don't forward Resend's raw error text to the caller — it can leak
+      // integration details (e.g. domain verification state).
+      return { statusCode: 502, headers, body: JSON.stringify({ error: 'Failed to send email' }) }
     }
 
     // Best-effort confirmation email back to the customer. This is secondary
@@ -105,7 +182,7 @@ exports.handler = async (event) => {
           <p style="margin-top: 16px; color: #6b7280; font-size: 14px;">Juicy n Smoothie</p>
         </div>
       `
-      const confirmationText = `Thanks for your feedback, ${name}\n\nWe received your message and will get back to you soon.\n\nYour message:\n${message}\n\nJuicy n Smoothie`
+      const confirmationText = `Thanks for your feedback, ${cleanName}\n\nWe received your message and will get back to you soon.\n\nYour message:\n${message}\n\nJuicy n Smoothie`
 
       await fetch('https://api.resend.com/emails', {
         method: 'POST',
