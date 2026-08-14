@@ -1,6 +1,12 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { m, AnimatePresence } from 'framer-motion'
-import { X, Flame } from 'lucide-react'
+import { X, Flame, ChevronLeft, ChevronRight } from 'lucide-react'
+
+const slideVariants = {
+  enter: (direction) => ({ opacity: 0, x: direction > 0 ? 60 : -60 }),
+  center: { opacity: 1, x: 0 },
+  exit: (direction) => ({ opacity: 0, x: direction > 0 ? -60 : 60 }),
+}
 
 const DISMISS_KEY = 'jns_offer_dismissed_date'
 
@@ -16,6 +22,7 @@ export default function OfferPopup({ offers }) {
   const [dismissed, setDismissed] = useState(alreadyDismissed)
   const [countdown, setCountdown] = useState(10)
   const [activeIndex, setActiveIndex] = useState(0)
+  const [direction, setDirection] = useState(1)
 
   const dismiss = useCallback(() => {
     localStorage.setItem(DISMISS_KEY, new Date().toDateString())
@@ -51,10 +58,19 @@ export default function OfferPopup({ offers }) {
     return () => document.removeEventListener('keydown', handleEsc)
   }, [visible, minimize])
 
-  const goTo = useCallback((i) => {
+  const goTo = useCallback((i, dir = 1) => {
+    setDirection(dir)
     setActiveIndex(i)
     setCountdown(10)
   }, [])
+
+  const next = useCallback(() => {
+    goTo((activeIndex + 1) % popupOffers.length, 1)
+  }, [activeIndex, popupOffers.length, goTo])
+
+  const prev = useCallback(() => {
+    goTo((activeIndex - 1 + popupOffers.length) % popupOffers.length, -1)
+  }, [activeIndex, popupOffers.length, goTo])
 
   const wasDraggingRef = useRef(false)
 
@@ -70,11 +86,11 @@ export default function OfferPopup({ offers }) {
     const threshold = 60
     if (popupOffers.length < 2) return
     if (info.offset.x < -threshold) {
-      goTo((activeIndex + 1) % popupOffers.length)
+      next()
     } else if (info.offset.x > threshold) {
-      goTo((activeIndex - 1 + popupOffers.length) % popupOffers.length)
+      prev()
     }
-  }, [activeIndex, popupOffers.length, goTo])
+  }, [popupOffers.length, next, prev])
 
   const active = popupOffers[activeIndex] || popupOffers[0]
   if (!active || dismissed) return null
@@ -106,10 +122,27 @@ export default function OfferPopup({ offers }) {
                   <X className="w-4 h-4" />
                 </button>
 
-                <AnimatePresence mode="wait" initial={false}>
+                {popupOffers.length > 1 && (
+                  <>
+                    <button onClick={prev}
+                      aria-label="Previous offer"
+                      className="hidden sm:flex absolute left-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 bg-white/20 rounded-full items-center justify-center hover:bg-white/30 transition-colors cursor-pointer">
+                      <ChevronLeft className="w-5 h-5 text-white" />
+                    </button>
+                    <button onClick={next}
+                      aria-label="Next offer"
+                      className="hidden sm:flex absolute right-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 bg-white/20 rounded-full items-center justify-center hover:bg-white/30 transition-colors cursor-pointer">
+                      <ChevronRight className="w-5 h-5 text-white" />
+                    </button>
+                  </>
+                )}
+
+                <AnimatePresence mode="wait" initial={false} custom={direction}>
                   <m.div key={activeIndex}
-                    initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-                    transition={{ duration: 0.25 }}
+                    custom={direction}
+                    variants={slideVariants}
+                    initial="enter" animate="center" exit="exit"
+                    transition={{ duration: 0.3, ease: 'easeOut' }}
                     drag={popupOffers.length > 1 ? 'x' : false}
                     dragConstraints={{ left: 0, right: 0 }}
                     dragElastic={0.15}
@@ -137,7 +170,7 @@ export default function OfferPopup({ offers }) {
                           <p className="sm:hidden text-xs text-gray-400 mb-3">Swipe for more offers</p>
                           <div className="flex justify-center gap-2 mb-4">
                             {popupOffers.map((_, i) => (
-                              <button key={i} onClick={() => goTo(i)}
+                              <button key={i} onClick={() => goTo(i, i > activeIndex ? 1 : -1)}
                                 className={`w-2.5 h-2.5 rounded-full transition-all ${i === activeIndex ? 'bg-primary w-6' : 'bg-gray-300 dark:bg-gray-600'}`}
                                 aria-label={`Go to offer ${i + 1}`}
                               />
