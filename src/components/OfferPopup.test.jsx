@@ -33,22 +33,34 @@ describe("OfferPopup", () => {
     localStorage.clear();
   });
 
-  it("lets desktop users slide to the next/previous offer with visible arrow buttons", async () => {
+  it("has no arrow-button navigation — swipe/drag is the only way to move between offers", () => {
+    // The popup was briefly given visible chevron arrow buttons; that was
+    // reverted in favor of dragging the card itself (feels snappier, works
+    // by grabbing anywhere on the card instead of hunting for a small button).
+    render(<OfferPopup offers={offers} />);
+    expect(screen.queryByRole("button", { name: "Next offer" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Previous offer" })).not.toBeInTheDocument();
+  });
+
+  it("makes the whole card draggable (not just a sub-element) when there is more than one offer", () => {
+    const { container } = render(<OfferPopup offers={offers} />);
+    const card = container.querySelector(".cursor-grab");
+    expect(card).toBeInTheDocument();
+    // The draggable element must wrap the full card content, not a strip of it.
+    expect(card.textContent).toContain("Buy 1 Pizza Get 1 Lemonade Free!");
+    expect(card.textContent).toContain("Limited Time Offer");
+  });
+
+  it("lets users jump between offers via the position dots", async () => {
     const user = userEvent.setup();
     render(<OfferPopup offers={offers} />);
 
     expect(screen.getByText("Buy 1 Pizza Get 1 Lemonade Free!")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Next offer" }));
+    await user.click(screen.getByRole("button", { name: "Go to offer 2" }));
     expect(screen.getByText("Burger Combo at 199 Only!")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Previous offer" }));
+    await user.click(screen.getByRole("button", { name: "Go to offer 1" }));
     expect(screen.getByText("Buy 1 Pizza Get 1 Lemonade Free!")).toBeInTheDocument();
-  });
-
-  it("does not render slide arrows when there is only one offer", () => {
-    render(<OfferPopup offers={[offers[0]]} />);
-    expect(screen.queryByRole("button", { name: "Next offer" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Previous offer" })).not.toBeInTheDocument();
   });
 });

@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { m, AnimatePresence } from 'framer-motion'
-import { X, Flame, ChevronLeft, ChevronRight } from 'lucide-react'
+import { X, Flame } from 'lucide-react'
 
 const slideVariants = {
   enter: (direction) => ({ opacity: 0, x: direction > 0 ? 60 : -60 }),
@@ -122,30 +122,15 @@ export default function OfferPopup({ offers }) {
                   <X className="w-4 h-4" />
                 </button>
 
-                {popupOffers.length > 1 && (
-                  <>
-                    <button onClick={prev}
-                      aria-label="Previous offer"
-                      className="hidden sm:flex absolute left-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 bg-white/20 rounded-full items-center justify-center hover:bg-white/30 transition-colors cursor-pointer">
-                      <ChevronLeft className="w-5 h-5 text-white" />
-                    </button>
-                    <button onClick={next}
-                      aria-label="Next offer"
-                      className="hidden sm:flex absolute right-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 bg-white/20 rounded-full items-center justify-center hover:bg-white/30 transition-colors cursor-pointer">
-                      <ChevronRight className="w-5 h-5 text-white" />
-                    </button>
-                  </>
-                )}
-
-                <AnimatePresence mode="wait" initial={false} custom={direction}>
+                <AnimatePresence initial={false} custom={direction} mode="popLayout">
                   <m.div key={activeIndex}
                     custom={direction}
                     variants={slideVariants}
                     initial="enter" animate="center" exit="exit"
-                    transition={{ duration: 0.3, ease: 'easeOut' }}
+                    transition={{ duration: 0.2, ease: 'easeOut' }}
                     drag={popupOffers.length > 1 ? 'x' : false}
                     dragConstraints={{ left: 0, right: 0 }}
-                    dragElastic={0.15}
+                    dragElastic={1}
                     onDragEnd={handleDragEnd}
                     className={popupOffers.length > 1 ? 'cursor-grab active:cursor-grabbing touch-pan-y' : undefined}
                   >
