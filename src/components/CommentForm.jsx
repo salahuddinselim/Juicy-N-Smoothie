@@ -34,7 +34,8 @@ export default function CommentForm() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),
       })
-      const data = await res.json()
+      let data = {}
+      try { data = await res.json() } catch { /* non-JSON error body (e.g. 404, 500) */ }
       if (!res.ok) {
         if (res.status === 429) throw new Error('Too many submissions. Please try again in a bit.')
         throw new Error(data.error || 'Failed to send')
