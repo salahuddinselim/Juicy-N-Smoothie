@@ -52,6 +52,7 @@ export default function SpecialOffer({ offers }) {
                     <p className="text-white/70 text-sm md:text-base">{offer.description}</p>
                   </div>
                   <m.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
+                    onClick={() => document.getElementById('menu')?.scrollIntoView({ behavior: 'smooth' })}
                     className="mt-4 md:mt-0 md:flex-shrink-0 px-6 py-3 bg-white text-primary font-bold rounded-full hover:shadow-lg transition-all cursor-pointer whitespace-nowrap"
                   >
                     {offer.buttonText}
